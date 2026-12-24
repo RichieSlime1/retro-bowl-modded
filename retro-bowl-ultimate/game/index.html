@@ -507,7 +507,7 @@ if(mobile){
   style.textContent="#rbc27-landscape-only{display:none;position:fixed;inset:0;z-index:2147483644;background:var(--rbu-fill,#392751);color:white;place-items:center;text-align:center;padding:24px;font:700 18px system-ui,sans-serif;touch-action:none}@media(orientation:portrait){#rbc27-landscape-only{display:grid}#canvas{visibility:hidden!important}}";
   document.head.appendChild(style);
   var cover=document.createElement("div");
-  cover.id="rbc27-landscape-only";cover.textContent="Rotate your phone to landscape to play Retro Bowl Ultimate.";
+  cover.id="rbc27-landscape-only";cover.textContent="Turn your phone sideways to play. If the screen will not turn, switch off Rotation Lock in Control Center.";
   document.body.appendChild(cover);
   ["pointerdown","pointerup","pointermove","touchstart","touchend","touchmove","mousedown","mouseup","click"].forEach(function(type){
     document.addEventListener(type,function(e){if(e.target===cover)e.stopImmediatePropagation();},true);
