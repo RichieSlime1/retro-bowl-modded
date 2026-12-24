@@ -13,6 +13,8 @@ const BANNERS = {
   "160x600": { key: "d1fcf783a8720913d668c9113d184742", width: 160, height: 600 },
 };
 
+const NATIVE_KEY = "1e2c85dae656c48f7bf70781ab717828";
+
 const FAILURE_REASONS = {
   "script-failed": "the network refused or blocked the ad script (403, blocked by the browser or an extension)",
   "script-loaded": "the ad script loaded but the network served no ad (unit not active or approved for this domain, or no fill)",
@@ -63,8 +65,6 @@ async function mountBanner(slot) {
   frame.height = banner.height;
   frame.title = "Advertisement";
   frame.scrolling = "no";
-  // An ad may open a tab when tapped, but must never redirect this page.
-  frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
   frame.src = new URL(`ad-frame.html?key=${banner.key}&w=${banner.width}&h=${banner.height}`, import.meta.url).href;
   setState(slot, "loading");
   slot.append(frame);
@@ -74,6 +74,41 @@ async function mountBanner(slot) {
   frame.remove();
   setState(slot, null);
   console.warn(`[ads] the ${slot.dataset.size} banner did not render: ${FAILURE_REASONS[outcome]}`);
+}
+
+function mountNative(slot) {
+  const container = slot.querySelector("[id^='container-']");
+  if (!container) return;
+  setState(slot, "loading");
+  const script = document.createElement("script");
+  script.async = true;
+  script.dataset.cfasync = "false";
+  script.src = `${NETWORK_HOST}/21/${NATIVE_KEY}`;
+
+  const drawn = () => container.childElementCount > 0 && container.offsetHeight > 0;
+  const observer = new MutationObserver(() => {
+    if (drawn()) {
+      observer.disconnect();
+      clearTimeout(giveUp);
+      setState(slot, "live");
+    }
+  });
+  observer.observe(container, { childList: true, subtree: true, attributes: true });
+  let loaded = false;
+  const giveUp = setTimeout(() => {
+    observer.disconnect();
+    if (slot.dataset.state === "live") return;
+    setState(slot, null);
+    console.warn(`[ads] the native ad did not render: ${loaded ? FAILURE_REASONS["script-loaded"] : FAILURE_REASONS.timeout}`);
+  }, RENDER_TIMEOUT_MS);
+  script.addEventListener("load", () => (loaded = true));
+  script.addEventListener("error", () => {
+    clearTimeout(giveUp);
+    observer.disconnect();
+    setState(slot, null);
+    console.warn(`[ads] the native ad did not render: ${FAILURE_REASONS["script-failed"]}`);
+  });
+  document.head.append(script);
 }
 
 function viewportQuery(slot) {
@@ -90,7 +125,8 @@ function mountWhenVisible(slot) {
   const mount = () => {
     if (mounted || !query.matches) return;
     mounted = true;
-    mountBanner(slot);
+    if (slot.dataset.native !== undefined) mountNative(slot);
+    else mountBanner(slot);
   };
   mount();
   query.addEventListener("change", mount);
@@ -101,7 +137,7 @@ let started = false;
 export async function startAds() {
   if (started) return;
   started = true;
-  const slots = document.querySelectorAll("[data-size]");
+  const slots = document.querySelectorAll("[data-size], [data-native]");
   if (!slots.length) return;
   if (!(await networkIsReachable())) {
     console.warn("[ads] the ad network could not be reached (blocked by an extension or the browser, or offline), so no ads were requested");
