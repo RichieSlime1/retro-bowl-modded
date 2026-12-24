@@ -260,8 +260,12 @@
     c.gmltap_msg='';
     c.gmllast_stage=c.gmlcomm_stage;
     var undo=r ? selectLineup(c,r,true) : taggedLineup(c,'K');
+    // QB mode makes the native setup score the kick itself. A career
+    // kicker takes it live, so lift that only while the formation is built.
+    var m=C.master(), qbMode=m?m.gmlqb_mode:0;
+    if(m)m.gmlqb_mode=0;
     try { root.gml_Script_s_set_up_fieldgoal(c,other,kind); }
-    finally { if(undo)undo(); }
+    finally { if(m)m.gmlqb_mode=qbMode; if(undo)undo(); }
     if(Number(c.gmlkicking)!==kind)return false;
     // In exhibition and college modes the native setup assumes a live
     // caller. When we came from commentary, advance the new formation
