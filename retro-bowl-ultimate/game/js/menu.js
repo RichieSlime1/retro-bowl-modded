@@ -27,7 +27,6 @@
     const btns = menu.querySelectorAll("[data-row]");
     let shown;
     (function sync() {
-      document.querySelectorAll("button").forEach((b) => { if (b.textContent.trim() === "DISCORD") b.style.display = "none"; });
       let saved = false;
       try { const S = window.RBC27Saves; saved = ["dynasty", "career"].some((m) => S.list(m).some((r) => !r.empty)); } catch (_) {}
       if (saved !== shown) {
