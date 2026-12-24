@@ -11,7 +11,7 @@ Join the Discord: https://discord.gg/yh7SQ77Snf
 
 ## Features
 - my career: make a player at any position and go from high school to the pros
-- coach mode: build a college dynasty, or run a high school one
+- coach mode: coach high school, college or the NFL
 - exhibition: pick any two teams and play
 - FBS, FCS, D2, high school and NFL teams
 - save slots with import and export
